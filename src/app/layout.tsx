@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
+import { MenuUsuario } from "@/components/menu-usuario";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,9 +32,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="text-lg font-semibold">
               Reembolsos
             </Link>
-            <Link href="/gastos" className="text-sm text-slate-600 hover:text-slate-900">
-              Mis gastos
-            </Link>
+            {/* El menú lee la sesión (cookies): va en <Suspense> para no bloquear el resto de la página. */}
+            <Suspense fallback={<span className="h-8 w-24 animate-pulse rounded-md bg-slate-100" />}>
+              <MenuUsuario />
+            </Suspense>
           </nav>
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>

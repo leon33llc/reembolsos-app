@@ -6,7 +6,17 @@ Aplicación donde los empleados registran sus gastos de trabajo y un aprobador l
 
 - Next.js 16 (App Router, `cacheComponents` activo) + TypeScript + Tailwind CSS 4.
 - Validación con **Zod** (ya instalado). No agregues otras librerías sin preguntar.
-- Todavía no hay base de datos: todo acceso a datos pasa por `src/lib/repositorio-gastos.ts`.
+- Autenticación con **Supabase Auth** mediante `@supabase/ssr` (registro, inicio y cierre de sesión con correo y contraseña).
+- Todavía no hay tablas en la base de datos: los gastos siguen en memoria y todo acceso a datos pasa por `src/lib/repositorio-gastos.ts`.
+
+## Autenticación
+
+- Clientes de Supabase en `src/lib/supabase/`: `servidor.ts` (Server Components y Server Actions) y `proxy.ts` (refresco de sesión). No hay cliente de navegador porque todo pasa por Server Actions.
+- `src/proxy.ts` refresca la sesión en cada solicitud. `/gastos` y sus subrutas requieren sesión: sin sesión redirigen a `/iniciar-sesion`. Con sesión, `/iniciar-sesion` y `/registro` redirigen a `/gastos`.
+- Para saber quién es el usuario, usa `obtenerUsuarioActual()` de `src/lib/supabase/usuario-actual.ts` (usa `getClaims()`). Nunca confíes en `getSession()` en el servidor.
+- Cada Server Action que escribe datos vuelve a comprobar la sesión; el proxy es solo una revisión optimista.
+- El nombre del usuario está en `user_metadata.nombre`. Sirve para mostrarlo, nunca para decidir permisos.
+- Lo que lee la sesión (cookies) va dentro de `<Suspense>`, por `cacheComponents`.
 
 ## Comandos
 

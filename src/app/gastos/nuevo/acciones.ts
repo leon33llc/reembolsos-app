@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { crearGasto } from "@/lib/repositorio-gastos";
+import { obtenerUsuarioActual } from "@/lib/supabase/usuario-actual";
 import { esquemaNuevoGasto, type CampoNuevoGasto } from "@/lib/validaciones/gasto";
 
 export interface EstadoFormularioGasto {
@@ -20,6 +21,11 @@ export async function registrarGasto(
   estadoAnterior: EstadoFormularioGasto,
   formData: FormData,
 ): Promise<EstadoFormularioGasto> {
+  // El proxy ya protege /gastos, pero cada Server Action vuelve a comprobar la sesión antes de escribir.
+  if (!(await obtenerUsuarioActual())) {
+    redirect("/iniciar-sesion");
+  }
+
   const valores = Object.fromEntries(
     CAMPOS.map((campo) => {
       const valor = formData.get(campo);
