@@ -16,6 +16,7 @@ export type ResultadoAccion =
   | { ok: true; estado: EstadoGasto }
   | { ok: false; error: "sin-permiso" | "estado-invalido" };
 
+// El orden de las claves define el orden de `accionesDisponibles`.
 const TRANSICIONES: Record<
   AccionGasto,
   { desde: EstadoGasto; hacia: EstadoGasto }
@@ -25,14 +26,18 @@ const TRANSICIONES: Record<
   rechazar: { desde: "enviado", hacia: "rechazado" },
 };
 
+const ACCIONES = Object.keys(TRANSICIONES) as AccionGasto[];
+
 function tienePermiso(
   gasto: GastoEnFlujo,
   accion: AccionGasto,
   actor: Actor,
 ): boolean {
-  const esDueno = actor.id === gasto.empleadoId;
-  if (accion === "enviar") return esDueno;
-  return actor.rol === "aprobador" && !esDueno;
+  const esPropietario = actor.id === gasto.empleadoId;
+  // Solo el propietario envía; solo un aprobador distinto del propietario
+  // aprueba o rechaza.
+  if (accion === "enviar") return esPropietario;
+  return actor.rol === "aprobador" && !esPropietario;
 }
 
 export function aplicarAccion(
@@ -40,6 +45,8 @@ export function aplicarAccion(
   accion: AccionGasto,
   actor: Actor,
 ): ResultadoAccion {
+  // El permiso se valida antes que el estado: quien no tiene permiso
+  // recibe "sin-permiso" aunque el estado tampoco sea válido.
   if (!tienePermiso(gasto, accion, actor)) {
     return { ok: false, error: "sin-permiso" };
   }
@@ -54,6 +61,5 @@ export function accionesDisponibles(
   gasto: GastoEnFlujo,
   actor: Actor,
 ): AccionGasto[] {
-  const acciones: AccionGasto[] = ["enviar", "aprobar", "rechazar"];
-  return acciones.filter((accion) => aplicarAccion(gasto, accion, actor).ok);
+  return ACCIONES.filter((accion) => aplicarAccion(gasto, accion, actor).ok);
 }
