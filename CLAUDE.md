@@ -7,7 +7,8 @@ Aplicación donde los empleados registran sus gastos de trabajo y un aprobador l
 - Next.js 16 (App Router, `cacheComponents` activo) + TypeScript + Tailwind CSS 4.
 - Validación con **Zod** (ya instalado). No agregues otras librerías sin preguntar.
 - Autenticación con **Supabase Auth** mediante `@supabase/ssr` (registro, inicio y cierre de sesión con correo y contraseña).
-- Todavía no hay tablas en la base de datos: los gastos siguen en memoria y todo acceso a datos pasa por `src/lib/repositorio-gastos.ts`.
+- Pruebas unitarias con **Vitest** (sin base de datos ni navegador).
+- Las tablas `perfiles` y `gastos` ya existen en Supabase (migraciones en `supabase/migrations/`), pero la aplicación todavía guarda los gastos en memoria: todo acceso a datos pasa por `src/lib/repositorio-gastos.ts`.
 
 ## Autenticación
 
@@ -21,7 +22,8 @@ Aplicación donde los empleados registran sus gastos de trabajo y un aprobador l
 ## Comandos
 
 - `npm run dev` — servidor local en http://localhost:3000
-- `npm run build` y `npm run lint` — los dos deben pasar sin errores antes de dar una tarea por terminada.
+- `npm test` — corre las pruebas una vez; `npm run test:watch` las deja observando cambios.
+- `npm run build`, `npm run lint` y `npm test` deben pasar sin errores antes de dar una tarea por terminada.
 
 ## Convenciones
 
@@ -29,6 +31,7 @@ Aplicación donde los empleados registran sus gastos de trabajo y un aprobador l
 - Los esquemas de Zod van en `src/lib/validaciones/`. El servidor siempre valida; la validación del cliente es solo una ayuda.
 - **Montos siempre en centavos** (entero). El usuario escribe `12.50` y se guarda `1250`.
 - Fechas en formato ISO `AAAA-MM-DD`.
+- Las pruebas van junto al módulo que prueban, con el mismo nombre y la extensión `.test.ts` (`fechas.ts` → `fechas.test.ts`).
 - Archivos en kebab-case; funciones, variables y componentes con nombres en español.
 - Textos de la interfaz en **español latino neutro** (tú, nunca vos).
 - Los errores de validación se muestran junto a cada campo, no en una alerta.
