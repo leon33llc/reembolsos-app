@@ -7,7 +7,6 @@ const formatoFecha = new Intl.DateTimeFormat("es-US", {
   day: "2-digit",
   month: "short",
   year: "numeric",
-  timeZone: "UTC",
 });
 
 export function formatearMonto(centavos: number): string {

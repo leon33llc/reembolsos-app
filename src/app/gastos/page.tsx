@@ -13,7 +13,7 @@ export default function PaginaGastos() {
         <h1 className="text-2xl font-semibold">Mis gastos</h1>
         <Link
           href="/gastos/nuevo"
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
+          className="hidden rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 sm:inline-block"
         >
           Nuevo gasto
         </Link>
@@ -34,7 +34,7 @@ async function TablaGastos() {
 
   return (
     <>
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
             <tr>

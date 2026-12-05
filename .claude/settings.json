@@ -11,7 +11,12 @@
       "Edit(./.env)",
       "Edit(./.env.*)",
       "Bash(cat .env*)",
-      "Bash(type .env*)"
+      "Bash(type .env*)",
+      "Bash(git log*)",
+      "Bash(git diff*)",
+      "Bash(git show*)",
+      "Bash(git blame*)",
+      "Bash(git reflog*)"
     ]
   },
   "hooks": {
