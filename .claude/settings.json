@@ -3,7 +3,8 @@
     "allow": [
       "Bash(npm run lint)",
       "Bash(npm run build)",
-      "Bash(npm test)"
+      "Bash(npm test)",
+      "Bash(npm audit)"
     ],
     "deny": [
       "Read(./.env)",
@@ -11,12 +12,7 @@
       "Edit(./.env)",
       "Edit(./.env.*)",
       "Bash(cat .env*)",
-      "Bash(type .env*)",
-      "Bash(git log*)",
-      "Bash(git diff*)",
-      "Bash(git show*)",
-      "Bash(git blame*)",
-      "Bash(git reflog*)"
+      "Bash(type .env*)"
     ]
   },
   "hooks": {

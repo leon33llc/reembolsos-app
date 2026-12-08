@@ -42,25 +42,6 @@ export function FormularioGasto({ fechaMinima, fechaMaxima }: PropiedadesFormula
     // key: React reinicia el formulario tras la acción y el <select> no recupera su defaultValue;
     // remontarlo en cada intento garantiza que se vean los valores devueltos.
     <form key={estado.intento} action={accion} noValidate className="space-y-5 rounded-lg border border-slate-200 bg-white p-6">
-      <div className="space-y-1">
-        <label htmlFor="empleado" className="block text-sm font-medium">
-          Empleado
-        </label>
-        <input
-          id="empleado"
-          name="empleado"
-          type="text"
-          required
-          minLength={2}
-          maxLength={80}
-          autoComplete="name"
-          defaultValue={valores.empleado}
-          className={claseCampo("empleado")}
-          {...atributosError("empleado")}
-        />
-        <ErrorCampo campo="empleado" mensajes={errores.empleado} />
-      </div>
-
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-1">
           <label htmlFor="fecha" className="block text-sm font-medium">

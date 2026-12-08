@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { obtenerConfiguracionSupabase } from "./configuracion";
 
 /** Rutas que requieren sesión (incluye sus subrutas). */
-const RUTAS_PROTEGIDAS = ["/gastos"];
+const RUTAS_PROTEGIDAS = ["/gastos", "/aprobaciones"];
 /** Rutas que no tienen sentido con la sesión iniciada. */
 const RUTAS_SOLO_SIN_SESION = ["/iniciar-sesion", "/registro"];
 
@@ -43,7 +43,9 @@ export async function actualizarSesion(request: NextRequest) {
   const ruta = request.nextUrl.pathname;
 
   if (!haySesion && coincide(ruta, RUTAS_PROTEGIDAS)) {
-    return redirigirConservandoCookies(request, "/iniciar-sesion", respuesta);
+    // Recuerda la página pedida para volver a ella después de iniciar sesión.
+    const destino = `/iniciar-sesion?siguiente=${encodeURIComponent(ruta + request.nextUrl.search)}`;
+    return redirigirConservandoCookies(request, destino, respuesta);
   }
   if (haySesion && coincide(ruta, RUTAS_SOLO_SIN_SESION)) {
     return redirigirConservandoCookies(request, "/gastos", respuesta);

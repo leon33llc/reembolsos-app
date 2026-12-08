@@ -10,7 +10,8 @@ const ESTADO_INICIAL: EstadoFormularioInicioSesion = { errores: {}, valores: {},
 const CLASES_CAMPO =
   "w-full rounded-md border bg-white px-3 py-2 text-sm shadow-sm outline-none focus:ring-2 focus:ring-slate-400";
 
-export function FormularioInicioSesion() {
+/** `siguiente`: a dónde volver después de iniciar sesión (la página que pidió el usuario). */
+export function FormularioInicioSesion({ siguiente }: { siguiente?: string }) {
   const [estado, accion, enviando] = useActionState(iniciarSesion, ESTADO_INICIAL);
   const { errores, valores } = estado;
 
@@ -23,6 +24,7 @@ export function FormularioInicioSesion() {
   return (
     // noValidate: los errores se muestran junto a cada campo (desde el servidor), no en las burbujas del navegador.
     <form key={estado.intento} action={accion} noValidate className="space-y-5 rounded-lg border border-slate-200 bg-white p-6">
+      {siguiente && <input type="hidden" name="siguiente" value={siguiente} />}
       <div className="space-y-1">
         <label htmlFor="correo" className="block text-sm font-medium">
           Correo

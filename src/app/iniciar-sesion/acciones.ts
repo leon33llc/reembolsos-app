@@ -47,5 +47,7 @@ export async function iniciarSesion(
       : { errores: { [campo]: [mensaje] }, valores, intento };
   }
 
-  redirect("/gastos");
+  // Vuelve a la página que pidió el usuario antes de iniciar sesión.
+  const siguiente = formData.get("siguiente");
+  redirect(typeof siguiente === "string" && siguiente ? siguiente : "/gastos");
 }

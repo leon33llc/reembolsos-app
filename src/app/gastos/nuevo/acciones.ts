@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { crearGasto } from "@/lib/repositorio-gastos";
+import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { obtenerUsuarioActual } from "@/lib/supabase/usuario-actual";
 import { esquemaNuevoGasto, type CampoNuevoGasto } from "@/lib/validaciones/gasto";
 
@@ -15,14 +16,15 @@ export interface EstadoFormularioGasto {
   intento: number;
 }
 
-const CAMPOS: CampoNuevoGasto[] = ["empleado", "fecha", "categoria", "descripcion", "monto"];
+const CAMPOS: CampoNuevoGasto[] = ["fecha", "categoria", "descripcion", "monto"];
 
 export async function registrarGasto(
   estadoAnterior: EstadoFormularioGasto,
   formData: FormData,
 ): Promise<EstadoFormularioGasto> {
   // El proxy ya protege /gastos, pero cada Server Action vuelve a comprobar la sesión antes de escribir.
-  if (!(await obtenerUsuarioActual())) {
+  const usuario = await obtenerUsuarioActual();
+  if (!usuario) {
     redirect("/iniciar-sesion");
   }
 
@@ -43,7 +45,9 @@ export async function registrarGasto(
   }
 
   const { monto, ...datos } = resultado.data;
-  crearGasto({ ...datos, montoCentavos: monto, estado: "borrador" });
+  // El dueño del gasto es siempre el usuario de la sesión, nunca un dato del formulario.
+  const supabase = await crearClienteServidor();
+  await crearGasto(supabase, { ...datos, empleadoId: usuario.id, montoCentavos: monto });
 
   revalidatePath("/gastos");
   redirect("/gastos");

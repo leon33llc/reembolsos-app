@@ -28,11 +28,6 @@ export function montoACentavos(texto: string): number {
 
 export const esquemaNuevoGasto = z
   .object({
-    empleado: z
-      .string()
-      .trim()
-      .min(2, "Escribe el nombre del empleado.")
-      .max(80, "El nombre no puede tener más de 80 caracteres."),
     fecha: z
       .string()
       .trim()
@@ -73,7 +68,7 @@ export const esquemaNuevoGasto = z
       });
     }
   }, {
-    // Valida el tope aunque otros campos (empleado, fecha, descripción) tengan errores.
+    // Valida el tope aunque otros campos (fecha, descripción) tengan errores.
     when: (payload) =>
       !payload.issues.some((issue) => issue.path?.[0] === "monto" || issue.path?.[0] === "categoria"),
   });

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { cerrarSesion } from "@/app/acciones";
-import { obtenerUsuarioActual } from "@/lib/supabase/usuario-actual";
+import { obtenerRol, obtenerUsuarioActual } from "@/lib/supabase/usuario-actual";
 
 /** Parte del encabezado que depende de la sesión. Lee cookies: va dentro de <Suspense> en el layout. */
 export async function MenuUsuario() {
@@ -17,12 +17,20 @@ export async function MenuUsuario() {
     );
   }
 
+  const esAprobador = (await obtenerRol(usuario.id)) === "aprobador";
+
   return (
     <div className="flex items-center gap-3 sm:gap-4">
       {/* En pantallas chicas se oculta este enlace para que el encabezado quepa en una línea. */}
       <Link href="/gastos" className="hidden whitespace-nowrap text-sm text-slate-600 hover:text-slate-900 sm:inline">
         Mis gastos
       </Link>
+      {/* Solo el aprobador ve el enlace a la bandeja de aprobaciones. */}
+      {esAprobador && (
+        <Link href="/aprobaciones" className="whitespace-nowrap text-sm text-slate-600 hover:text-slate-900">
+          Aprobaciones
+        </Link>
+      )}
       <span className="max-w-32 truncate text-sm font-medium text-slate-900 sm:max-w-48">{usuario.nombre}</span>
       <form action={cerrarSesion}>
         <button

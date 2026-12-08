@@ -8,16 +8,22 @@ Aplicación donde los empleados registran sus gastos de trabajo y un aprobador l
 - Validación con **Zod** (ya instalado). No agregues otras librerías sin preguntar.
 - Autenticación con **Supabase Auth** mediante `@supabase/ssr` (registro, inicio y cierre de sesión con correo y contraseña).
 - Pruebas unitarias con **Vitest** (sin base de datos ni navegador).
-- Las tablas `perfiles` y `gastos` ya existen en Supabase (migraciones en `supabase/migrations/`), pero la aplicación todavía guarda los gastos en memoria: todo acceso a datos pasa por `src/lib/repositorio-gastos.ts`.
+- Datos en Supabase: tablas `perfiles`, `gastos` y `comentarios_gasto` (migraciones en `supabase/migrations/`). Todo acceso a los gastos pasa por `src/lib/repositorio-gastos.ts`, que recibe el cliente de Supabase de la solicitud.
 
 ## Autenticación
 
 - Clientes de Supabase en `src/lib/supabase/`: `servidor.ts` (Server Components y Server Actions) y `proxy.ts` (refresco de sesión). No hay cliente de navegador porque todo pasa por Server Actions.
-- `src/proxy.ts` refresca la sesión en cada solicitud. `/gastos` y sus subrutas requieren sesión: sin sesión redirigen a `/iniciar-sesion`. Con sesión, `/iniciar-sesion` y `/registro` redirigen a `/gastos`.
+- `src/proxy.ts` refresca la sesión en cada solicitud. `/gastos`, `/aprobaciones` y sus subrutas requieren sesión: sin sesión redirigen a `/iniciar-sesion`. Con sesión, `/iniciar-sesion` y `/registro` redirigen a `/gastos`.
 - Para saber quién es el usuario, usa `obtenerUsuarioActual()` de `src/lib/supabase/usuario-actual.ts` (usa `getClaims()`). Nunca confíes en `getSession()` en el servidor.
 - Cada Server Action que escribe datos vuelve a comprobar la sesión; el proxy es solo una revisión optimista.
 - El nombre del usuario está en `user_metadata.nombre`. Sirve para mostrarlo, nunca para decidir permisos.
 - Lo que lee la sesión (cookies) va dentro de `<Suspense>`, por `cacheComponents`.
+
+## Roles y flujo
+
+- El rol (`empleado` o `aprobador`) está en `perfiles.rol` y se lee con `obtenerRol()`. Los roles se asignan fuera de la aplicación.
+- El empleado crea gastos en borrador y los envía desde "Mis gastos". El aprobador los aprueba o los rechaza con un motivo en `/aprobaciones`; el motivo se guarda en `comentarios_gasto` y el empleado lo ve en su listado.
+- Las transiciones de estado y quién puede hacerlas están en `src/lib/flujo-gastos.ts`.
 
 ## Comandos
 
@@ -46,4 +52,3 @@ Aplicación donde los empleados registran sus gastos de trabajo y un aprobador l
 ## Prohibiciones
 
 - Nunca leas ni modifiques archivos `.env*`.
-- No modifiques `src/lib/datos-ejemplo.ts` salvo que se pida.

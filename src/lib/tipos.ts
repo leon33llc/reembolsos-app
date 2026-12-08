@@ -14,6 +14,9 @@ export type EstadoGasto =
 
 export interface Gasto {
   id: string;
+  /** Id del perfil del empleado dueño del gasto (perfiles.id). */
+  empleadoId: string;
+  /** Nombre del empleado, para mostrarlo. */
   empleado: string;
   /** Fecha del gasto en formato ISO (AAAA-MM-DD). */
   fecha: string;
@@ -22,7 +25,11 @@ export interface Gasto {
   /** Monto en centavos de dólar. 1250 = USD 12.50 */
   montoCentavos: number;
   estado: EstadoGasto;
+  /** Comentarios del aprobador (por ejemplo, el motivo de un rechazo), del más antiguo al más nuevo. */
+  comentarios: string[];
 }
+
+export type Rol = "empleado" | "aprobador";
 
 export const ETIQUETAS_CATEGORIA: Record<Categoria, string> = {
   transporte: "Transporte",

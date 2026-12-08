@@ -1,4 +1,5 @@
 import "server-only";
+import type { Rol } from "@/lib/tipos";
 import { crearClienteServidor } from "./servidor";
 
 export interface UsuarioActual {
@@ -23,4 +24,14 @@ export async function obtenerUsuarioActual(): Promise<UsuarioActual | null> {
   const nombre = typeof user_metadata?.nombre === "string" ? user_metadata.nombre : "";
 
   return { id: sub, correo, nombre: nombre || correo };
+}
+
+/**
+ * Rol del usuario según su fila en `perfiles` (la fuente de verdad de los permisos).
+ * Devuelve "empleado" si no encuentra el perfil.
+ */
+export async function obtenerRol(usuarioId: string): Promise<Rol> {
+  const supabase = await crearClienteServidor();
+  const { data } = await supabase.from("perfiles").select("rol").eq("id", usuarioId).maybeSingle();
+  return data?.rol === "aprobador" ? "aprobador" : "empleado";
 }
