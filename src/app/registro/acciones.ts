@@ -54,7 +54,7 @@ export async function registrarUsuario(
   if (!data.session) {
     // Con la confirmación por correo activa, Supabase no inicia sesión al registrarse.
     // Si el correo ya existía, devuelve un usuario sin identidades en lugar de un error.
-    if (!data.user?.identities) {
+    if (data.user?.identities?.length === 0) {
       return {
         errores: { correo: ["Ya existe una cuenta con este correo. Inicia sesión."] },
         valores,

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
@@ -30,8 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
         <header className="border-b border-slate-200 bg-white">
           <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-            <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
-              <Image src="/logo.svg" alt="" width={24} height={24} />
+            <Link href="/" className="text-lg font-semibold">
               Reembolsos
             </Link>
             {/* El menú lee la sesión (cookies): va en <Suspense> para no bloquear el resto de la página. */}

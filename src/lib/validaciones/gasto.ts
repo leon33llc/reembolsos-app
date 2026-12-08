@@ -22,7 +22,8 @@ const PATRON_MONTO = /^\d{1,7}([.,]\d{1,2})?$/;
 
 /** Convierte el texto que escribe el usuario a centavos sin pasar por punto flotante. */
 export function montoACentavos(texto: string): number {
-  return Math.floor(Number(texto.replace(",", ".")) * 100);
+  const [enteros, decimales = ""] = texto.replace(",", ".").split(".");
+  return Number(enteros) * 100 + Number(decimales.padEnd(2, "0"));
 }
 
 export const esquemaNuevoGasto = z
@@ -52,7 +53,7 @@ export const esquemaNuevoGasto = z
     descripcion: z
       .string()
       .trim()
-      .min(1, `La descripción debe tener al menos ${DESCRIPCION_MINIMA} caracteres.`)
+      .min(DESCRIPCION_MINIMA, `La descripción debe tener al menos ${DESCRIPCION_MINIMA} caracteres.`)
       .max(DESCRIPCION_MAXIMA, `La descripción no puede tener más de ${DESCRIPCION_MAXIMA} caracteres.`),
     monto: z
       .string()
@@ -64,7 +65,7 @@ export const esquemaNuevoGasto = z
   })
   .superRefine((datos, ctx) => {
     const tope = TOPES_CATEGORIA_CENTAVOS[datos.categoria];
-    if (datos.monto >= tope) {
+    if (datos.monto > tope) {
       ctx.addIssue({
         code: "custom",
         path: ["monto"],

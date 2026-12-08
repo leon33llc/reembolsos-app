@@ -43,8 +43,8 @@ export async function registrarGasto(
   }
 
   const { monto, ...datos } = resultado.data;
-  crearGasto({ ...datos, montoCentavos: monto, estado: "enviado" });
+  crearGasto({ ...datos, montoCentavos: monto, estado: "borrador" });
 
   revalidatePath("/gastos");
-  redirect("/gastos/nuevo");
+  redirect("/gastos");
 }
