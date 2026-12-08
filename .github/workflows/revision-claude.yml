@@ -1,0 +1,56 @@
+# Revisión automática de cada pull request con los subagentes auditor y seguridad del proyecto.
+# Requisitos (una sola vez, en GitHub):
+#   1. Instalar la GitHub App de Claude en el repositorio: https://github.com/apps/claude
+#   2. Guardar UNO de estos secretos en Settings > Secrets and variables > Actions:
+#      - ANTHROPIC_API_KEY (Plan A: API key con límite de gasto; el costo sale en dólares en el log)
+#      - CLAUDE_CODE_OAUTH_TOKEN (Plan B: token de la suscripción, se genera con `claude setup-token`)
+#      Si usas el Plan B, cambia la línea anthropic_api_key por la de claude_code_oauth_token.
+name: Revisión de Claude
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+# Si llega un commit nuevo mientras revisa, cancela la revisión anterior: no se paga dos veces.
+concurrency:
+  group: revision-claude-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  revision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Revisa solo los cambios de este pull request. Obtén el diff con `gh pr diff`.
+            La rama del PR ya está en el directorio de trabajo.
+
+            Usa en paralelo los dos subagentes del proyecto, cada uno sobre los archivos que cambiaron:
+            - auditor: calidad del código.
+            - seguridad: vulnerabilidades.
+            Si alguno no existe en .claude/agents/, dilo en el comentario y no inventes su revisión.
+
+            Publica un solo comentario en el PR con `gh pr comment`, en español latino neutro:
+            - Una línea de resumen: cuántos hallazgos de cada agente y el más grave.
+            - La tabla resumen de seguridad y la del auditor, tal cual las entregaron.
+            - Al final: "Revisión automática. Un agente reduce el riesgo, no lo certifica: la decisión de integrar es de una persona."
+            No apruebes ni rechaces el PR, no hagas commits y no modifiques archivos.
+          claude_args: |
+            --model claude-sonnet-5-5
+            --max-turns 30
+            --allowedTools "Read,Grep,Glob,Task,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*),Bash(npm audit)"
