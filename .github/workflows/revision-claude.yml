@@ -2,9 +2,9 @@
 # Requisitos (una sola vez, en GitHub):
 #   1. Instalar la GitHub App de Claude en el repositorio: https://github.com/apps/claude
 #   2. Guardar UNO de estos secretos en Settings > Secrets and variables > Actions:
-#      - ANTHROPIC_API_KEY (Plan A: API key con límite de gasto; el costo sale en dólares en el log)
-#      - CLAUDE_CODE_OAUTH_TOKEN (Plan B: token de la suscripción, se genera con `claude setup-token`)
-#      Si usas el Plan B, cambia la línea anthropic_api_key por la de claude_code_oauth_token.
+#      - CLAUDE_CODE_OAUTH_TOKEN (en uso: token de la suscripción, se genera con `claude setup-token`)
+#      - ANTHROPIC_API_KEY (alternativa: API key con límite de gasto; el costo sale en dólares en el log)
+#      Para usar la API key, cambia la línea claude_code_oauth_token por la de anthropic_api_key.
 name: Revisión de Claude
 
 on:
@@ -31,8 +31,8 @@ jobs:
 
       - uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
