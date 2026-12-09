@@ -46,6 +46,8 @@ jobs:
             - auditor: calidad del código.
             - seguridad: vulnerabilidades.
             Si alguno no existe en .claude/agents/, dilo en el comentario y no inventes su revisión.
+            Lánzalos en el mismo mensaje y en primer plano, nunca en segundo plano (run_in_background): necesitas sus resultados antes de comentar.
+            No termines hasta haber publicado el comentario.
 
             Publica un solo comentario en el PR con `gh pr comment`, en español latino neutro:
             - Una línea de resumen: cuántos hallazgos de cada agente y el más grave.
