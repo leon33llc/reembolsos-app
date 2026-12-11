@@ -47,7 +47,12 @@ export async function iniciarSesion(
       : { errores: { [campo]: [mensaje] }, valores, intento };
   }
 
-  // Vuelve a la página que pidió el usuario antes de iniciar sesión.
+  // Vuelve a la página que pidió el usuario antes de iniciar sesión, solo si es una ruta de esta aplicación.
   const siguiente = formData.get("siguiente");
-  redirect(typeof siguiente === "string" && siguiente ? siguiente : "/gastos");
+  redirect(typeof siguiente === "string" && esRutaInterna(siguiente) ? siguiente : "/gastos");
+}
+
+/** Solo rutas propias: empiezan con "/" pero no con "//" ni "/\", que el navegador lee como otro sitio. */
+function esRutaInterna(ruta: string): boolean {
+  return ruta.startsWith("/") && !ruta.startsWith("//") && !ruta.startsWith("/\\");
 }

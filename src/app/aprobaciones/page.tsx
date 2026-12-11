@@ -1,9 +1,12 @@
+import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { formatearFecha, formatearMonto } from "@/lib/formato";
 import { listarGastosEnviados } from "@/lib/repositorio-gastos";
-import { crearClienteAdmin } from "@/lib/supabase/admin";
+import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { obtenerRol, obtenerUsuarioActual } from "@/lib/supabase/usuario-actual";
 import { ETIQUETAS_CATEGORIA, type Gasto } from "@/lib/tipos";
+import { MOTIVO_RECHAZO_MAXIMO, MOTIVO_RECHAZO_MINIMO } from "@/lib/validaciones/rechazo";
 import { aprobarGasto, rechazarGasto } from "./acciones";
 
 export default function PaginaAprobaciones() {
@@ -25,7 +28,11 @@ export default function PaginaAprobaciones() {
 
 async function ListaPendientes() {
   await connection();
-  const supabase = await crearClienteAdmin();
+  // Ocultar el enlace del menú no protege la página: el rol se comprueba aquí, en el servidor.
+  const usuario = await obtenerUsuarioActual();
+  if (!usuario || (await obtenerRol(usuario.id)) !== "aprobador") notFound();
+
+  const supabase = await crearClienteServidor();
   const gastos = await listarGastosEnviados(supabase);
 
   if (gastos.length === 0) {
@@ -80,9 +87,9 @@ function TarjetaPendiente({ gasto }: { gasto: Gasto }) {
             name="motivo"
             rows={2}
             required
-            minLength={10}
-            maxLength={500}
-            placeholder="Motivo del rechazo (entre 10 y 500 caracteres)"
+            minLength={MOTIVO_RECHAZO_MINIMO}
+            maxLength={MOTIVO_RECHAZO_MAXIMO}
+            placeholder={`Motivo del rechazo (entre ${MOTIVO_RECHAZO_MINIMO} y ${MOTIVO_RECHAZO_MAXIMO} caracteres)`}
             className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm outline-none focus:ring-2 focus:ring-slate-400"
           />
           <button

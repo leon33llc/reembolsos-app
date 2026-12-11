@@ -105,12 +105,10 @@ function FilaGasto({ gasto }: { gasto: Gasto }) {
       <td className="px-4 py-3 text-slate-600">
         {gasto.descripcion}
         {gasto.comentarios.map((comentario, indice) => (
-          // El comentario del aprobador conserva sus saltos de línea.
-          <p
-            key={indice}
-            className="mt-2 rounded-md bg-red-50 px-3 py-2 text-xs text-red-800"
-            dangerouslySetInnerHTML={{ __html: comentario.replace(/\n/g, "<br>") }}
-          />
+          // El comentario del aprobador se muestra como texto y conserva sus saltos de línea.
+          <p key={indice} className="mt-2 whitespace-pre-line rounded-md bg-red-50 px-3 py-2 text-xs text-red-800">
+            {comentario}
+          </p>
         ))}
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">
