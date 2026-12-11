@@ -1,0 +1,9 @@
+{
+  "name": "equipo",
+  "description": "Agentes de auditoría, QA, seguridad, pruebas, implementación y base de datos; skills de convenciones de Supabase y de entrega de features; hooks que bloquean comandos peligrosos y protegen las pruebas.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Leon33"
+  },
+  "keywords": ["agentes", "tdd", "auditoria", "seguridad", "qa", "supabase", "nextjs"]
+}

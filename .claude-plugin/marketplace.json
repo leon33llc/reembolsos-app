@@ -1,0 +1,17 @@
+{
+  "name": "equipo-claude",
+  "owner": {
+    "name": "Leon33"
+  },
+  "metadata": {
+    "description": "Repositorio común del equipo: agentes, skills y hooks de la capacitación de Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "equipo",
+      "source": "./plugins/equipo",
+      "description": "Agentes de auditoría, QA, seguridad, pruebas, implementación y base de datos; skills de convenciones de Supabase y de entrega de features; hooks que bloquean comandos peligrosos y protegen las pruebas.",
+      "version": "1.0.0"
+    }
+  ]
+}

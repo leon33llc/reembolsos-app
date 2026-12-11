@@ -1,0 +1,25 @@
+{
+  "description": "Bloquea comandos destructivos en Bash y le impide al subagente implementador modificar archivos de prueba.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-comandos-peligrosos.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/proteger-pruebas.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}
