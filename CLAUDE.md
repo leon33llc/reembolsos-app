@@ -25,6 +25,14 @@ Aplicación donde los empleados registran sus gastos de trabajo y un aprobador l
 - El empleado crea gastos en borrador y los envía desde "Mis gastos". El aprobador los aprueba o los rechaza con un motivo en `/aprobaciones`; el motivo se guarda en `comentarios_gasto` y el empleado lo ve en su listado.
 - Las transiciones de estado y quién puede hacerlas están en `src/lib/flujo-gastos.ts`.
 
+## GitHub
+
+- El backlog son los issues del repositorio del remoto `origin`. Una feature escrita en lenguaje normal se desglosa en issues hijos con criterios de aceptación: esos criterios son la especificación de las pruebas.
+- El servidor MCP `github` de `.mcp.json` es de **solo lectura** (issues y pull requests). Solo el subagente `pm` escribe issues, con su propio servidor.
+- El token de GitHub va en la variable de entorno `GITHUB_PAT`, nunca en un archivo.
+- `/entregar-feature <número>` lleva una feature de punta a punta con los subagentes, con una pausa humana entre etapas.
+- Nunca se integra un PR, se hace push a `main` ni se aprueba un PR sin que lo pida una persona.
+
 ## Comandos
 
 - `npm run dev` — servidor local en http://localhost:3000
