@@ -48,7 +48,7 @@ En la pausa, junta los hallazgos en una sola tabla (agente, severidad, hallazgo,
 ## Etapa 5 · Pull request
 
 1. Crea la rama `feature/<issue>-<nombre-corto>` desde la rama actual, haz commit de los cambios con un mensaje en español latino neutro y súbela con `git push -u origin <rama>`.
-2. Abre el PR con `gh pr create` contra la rama de la que partiste. En el cuerpo: qué cambia, cómo se probó, la tabla de la etapa 4 con lo que se corrigió y lo que quedó pendiente, y una línea `Closes #<n>` por cada issue hijo.
+2. Abre el PR con `gh pr create` contra la rama de la que partiste. En el cuerpo: qué cambia, cómo se probó, la tabla de la etapa 4 con lo que se corrigió y lo que quedó pendiente, y una línea `Closes #<n>` por cada issue hijo. Si la rama base no es la rama por defecto del repositorio, GitHub no cierra esos issues al integrar: dilo en el cuerpo del PR.
 3. Muestra el enlace del PR. Desde aquí la revisión de CI comenta sola en el PR.
 
 ## Etapa 6 · Estado (subagente `pm`)
