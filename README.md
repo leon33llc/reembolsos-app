@@ -132,6 +132,8 @@ Lo que hay en `plantillas/` no viaja con el plugin: se copia a mano a cada proye
 | `agents/pm.md` | `.claude/agents/pm.md` | El project manager. Trae su propio servidor MCP con escritura en issues, que dentro de un plugin se ignoraría. Se invoca como `pm`. Hay que reescribir su "Contexto del producto". |
 | `hooks/corregir-estilo.mjs` | `.claude/hooks/corregir-estilo.mjs` | Corre `npx eslint --fix` después de cada edición. Depende de que el proyecto use ESLint, por eso no va en el plugin. Se registra como se indica abajo. |
 | `workflows/revision-claude.yml` | `.github/workflows/revision-claude.yml` | Revisión automática de cada PR con el auditor y el de seguridad. Ver la nota sobre CI. |
+| `convenciones/documentacion.md` | `~/.claude/CLAUDE.md` o el `CLAUDE.md` del proyecto | Convención de documentación: capas, índice, estado, planes locales y del equipo, changelog. Escrita como instrucciones para Claude: se pega tal cual. Ajusta los límites a tu proyecto. |
+| `convenciones/cascada-modelos.md` | `~/.claude/CLAUDE.md` | Cómo repartir el trabajo entre la conversación principal y subagentes con opus, sonnet y haiku. Escrita como instrucciones para Claude: se pega tal cual. |
 
 Para registrar `corregir-estilo.mjs`, agrega esto al `.claude/settings.json` del proyecto:
 
@@ -204,5 +206,6 @@ equipo-claude/
     ├── settings.json
     ├── agents/pm.md
     ├── hooks/corregir-estilo.mjs
-    └── workflows/revision-claude.yml
+    ├── workflows/revision-claude.yml
+    └── convenciones/           ← documentacion.md y cascada-modelos.md
 ```
