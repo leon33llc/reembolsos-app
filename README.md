@@ -37,14 +37,21 @@ Además, la carpeta `plantillas/` trae lo que se copia a mano a cada proyecto (v
 
 ## Cómo se instala
 
-Dentro de Claude Code, primero se agrega el marketplace y después se instala el plugin:
+Este contenido se publica en la rama `equipo-claude` del repositorio de práctica. Para tenerlo en tu computadora, usa una de estas dos opciones:
+
+- Descarga el ZIP en https://github.com/leon33llc/reembolsos-app/archive/refs/heads/equipo-claude.zip y descomprímelo.
+- O clona solo esa rama: `git clone --branch equipo-claude --single-branch https://github.com/leon33llc/reembolsos-app.git equipo-claude`
+
+Después, dentro de Claude Code, agrega el marketplace con la ruta de esa carpeta (la que contiene `.claude-plugin/`) e instala el plugin:
 
 ```
 /plugin marketplace add D:\ruta\a\equipo-claude
 /plugin install equipo@equipo-claude
 ```
 
-Si el repositorio se publica en GitHub, el marketplace se agrega con `dueño/repositorio` en lugar de la ruta local:
+Con `/reload-plugins` se cargan sin reiniciar. Para ver qué agentes quedaron disponibles, pídeselo a Claude ("lista los subagentes disponibles") o escribe `@` en el chat: el asistente `/agents` ya no existe en las versiones recientes de Claude Code.
+
+Si algún día este marketplace vive en su propio repositorio de GitHub, se agrega con `dueño/repositorio` en lugar de la ruta local:
 
 ```
 /plugin marketplace add dueño/equipo-claude
