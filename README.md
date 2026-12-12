@@ -121,7 +121,7 @@ Los agentes se escribieron para la aplicación de práctica y **traen criterios 
 - **`equipo:pruebas`**: asume Vitest, esquemas de Zod en `src/lib/validaciones/` y montos en centavos. Un nombre de prueba de ejemplo menciona el tope de transporte (USD 200).
 - **`equipo:implementador`**: asume montos en centavos, Zod en `src/lib/validaciones/`, Vitest y no tocar `src/lib/datos-ejemplo.ts`.
 - **`equipo:base-de-datos`** y **`convenciones-supabase`**: son para Supabase. La plantilla de migración usa la tabla `gastos` como ejemplo.
-- **`pm`** (plantilla): su sección "Contexto del producto" describe completa la aplicación de reembolsos. Hay que reescribirla con el producto real.
+- **`pm`** (plantilla): su primer párrafo y su sección "Reglas del proyecto que debes conocer" describen la aplicación de reembolsos. Hay que reescribirlos con el producto real.
 
 Hay dos formas de adaptarlos:
 
@@ -136,7 +136,7 @@ Lo que hay en `plantillas/` no viaja con el plugin: se copia a mano a cada proye
 |---|---|---|
 | `CLAUDE.md` | `CLAUDE.md` | Modelo con las secciones Stack, Autenticación, Roles y flujo, GitHub, Comandos, Convenciones, Reglas de negocio y Prohibiciones. Completa cada `<completar>`. |
 | `settings.json` | `.claude/settings.json` | Permisos `allow` y `deny` de la aplicación de práctica: comandos de npm permitidos y lectura de `.env*` bloqueada. Si ya tienes un `settings.json`, combina las listas en lugar de reemplazarlo. |
-| `agents/pm.md` | `.claude/agents/pm.md` | El project manager. Trae su propio servidor MCP con escritura en issues, que dentro de un plugin se ignoraría. Se invoca como `pm`. Hay que reescribir su "Contexto del producto". |
+| `agents/pm.md` | `.claude/agents/pm.md` | El project manager. Trae su propio servidor MCP con escritura en issues, que dentro de un plugin se ignoraría. Se invoca como `pm`. Hay que reescribir su primer párrafo y su sección "Reglas del proyecto que debes conocer". Es el que se creó y usó en la sesión 6. |
 | `hooks/corregir-estilo.mjs` | `.claude/hooks/corregir-estilo.mjs` | Corre `npx eslint --fix` después de cada edición. Depende de que el proyecto use ESLint, por eso no va en el plugin. Se registra como se indica abajo. |
 | `workflows/revision-claude.yml` | `.github/workflows/revision-claude.yml` | Revisión automática de cada PR con el auditor y el de seguridad. Ver la nota sobre CI. |
 | `convenciones/documentacion.md` | `~/.claude/CLAUDE.md` o el `CLAUDE.md` del proyecto | Convención de documentación: capas, índice, estado, planes locales y del equipo, changelog. Escrita como instrucciones para Claude: se pega tal cual. Ajusta los límites a tu proyecto. |
