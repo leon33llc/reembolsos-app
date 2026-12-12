@@ -1,7 +1,7 @@
 ---
 name: entregar-feature
 description: Lleva una feature del backlog de GitHub de punta a punta con los subagentes del equipo (pm, pruebas, implementador, auditor, seguridad y qa), con una pausa de aprobación humana entre cada etapa. Se invoca a mano con el número del issue de la feature.
-argument-hint: [número del issue]
+argument-hint: "[número del issue]"
 disable-model-invocation: true
 ---
 
