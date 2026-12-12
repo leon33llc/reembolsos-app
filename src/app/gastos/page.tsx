@@ -1,13 +1,23 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { InsigniaEstado } from "@/components/insignia-estado";
 import { formatearFecha, formatearMonto } from "@/lib/formato";
 import { listarGastosDeEmpleado } from "@/lib/repositorio-gastos";
+import { armarBloquesResumen } from "@/lib/resumen-gastos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { obtenerUsuarioActual } from "@/lib/supabase/usuario-actual";
 import { ETIQUETAS_CATEGORIA, type Gasto } from "@/lib/tipos";
 import { enviarGasto } from "./acciones";
+
+// Lectura sin filtro de los gastos del usuario, una sola vez por solicitud (la comparten resumen y tabla).
+// Usuario de la sesión, una sola vez por solicitud.
+const usuarioDeLaSolicitud = cache(obtenerUsuarioActual);
+
+const leerGastosPropios = cache(async (usuarioId: string) => {
+  const supabase = await crearClienteServidor();
+  return listarGastosDeEmpleado(supabase, usuarioId);
+});
 
 export default function PaginaGastos({ searchParams }: PageProps<"/gastos">) {
   return (
@@ -22,6 +32,10 @@ export default function PaginaGastos({ searchParams }: PageProps<"/gastos">) {
         </Link>
       </div>
 
+      <Suspense fallback={<p className="text-slate-500">Cargando resumen…</p>}>
+        <ResumenGastosPropios />
+      </Suspense>
+
       <Suspense fallback={<p className="text-slate-500">Cargando gastos…</p>}>
         <TablaGastos searchParams={searchParams} />
       </Suspense>
@@ -29,17 +43,53 @@ export default function PaginaGastos({ searchParams }: PageProps<"/gastos">) {
   );
 }
 
+// Cuenta todos los gastos propios del usuario, sin el filtro de búsqueda de la tabla.
+async function ResumenGastosPropios() {
+  await connection();
+  const usuario = await usuarioDeLaSolicitud();
+  if (!usuario) return null;
+
+  let bloques;
+  try {
+    const gastos = await leerGastosPropios(usuario.id);
+    bloques = armarBloquesResumen(gastos);
+  } catch (error) {
+    console.error("Resumen de gastos:", error);
+    return (
+      <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        No pudimos cargar el resumen de tus gastos. Recarga la página para intentarlo de nuevo.
+      </p>
+    );
+  }
+
+  return (
+    <div aria-label="Resumen de mis gastos por estado" className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      {bloques.map((bloque) => (
+        <div key={bloque.estado} className="rounded-lg border border-slate-200 bg-white p-4">
+          <h2 className="text-sm font-medium text-slate-600">{bloque.titulo}</h2>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900">{bloque.monto}</p>
+          <p className="text-sm text-slate-500">
+            {bloque.cantidad} {bloque.cantidad === 1 ? "gasto" : "gastos"}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 async function TablaGastos({ searchParams }: Pick<PageProps<"/gastos">, "searchParams">) {
   // Los gastos cambian en cada solicitud: se leen al momento de la petición, no al compilar.
   await connection();
-  const usuario = await obtenerUsuarioActual();
+  const usuario = await usuarioDeLaSolicitud();
   if (!usuario) return null;
 
   const { q } = await searchParams;
   const termino = typeof q === "string" ? q.trim() : "";
 
-  const supabase = await crearClienteServidor();
-  const gastos = await listarGastosDeEmpleado(supabase, usuario.id, termino || undefined);
+  // Sin búsqueda se reutiliza la lectura que ya hizo el resumen en esta solicitud.
+  const gastos = termino
+    ? await listarGastosDeEmpleado(await crearClienteServidor(), usuario.id, termino)
+    : await leerGastosPropios(usuario.id);
   const totalCentavos = gastos.reduce((suma, gasto) => suma + gasto.montoCentavos, 0);
 
   return (
